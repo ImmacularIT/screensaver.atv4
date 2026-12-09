@@ -128,9 +128,12 @@ def remove_kodi_bundle(profile):
         return False
     original = config.read_bytes()
     root = ET.fromstring(original, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
-    if root.tag != "advancedsettings" or len(root.findall("network")) != 1:
+    networks = root.findall("network")
+    if root.tag != "advancedsettings" or len(networks) > 1:
         raise ValueError("Unexpected advancedsettings.xml; no changes made")
-    network = root.find("network")
+    if not networks:
+        return False
+    network = networks[0]
     nodes = network.findall("catrustfile")
     if len(nodes) != 1 or (nodes[0].text or "").strip() != KODI_BUNDLE:
         return False
