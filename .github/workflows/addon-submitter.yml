@@ -1,50 +1,43 @@
-name: Kodi Addon-Submitter
-
+name: Publish stable Aerial 3.0.6
 on:
   push:
-    tags:
-      - v*
-
+    branches: ['master']
+    paths: ['addon.xml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aerial-stable-3.0.6
+  cancel-in-progress: false
 jobs:
-  kodi-addon-submitter:
+  publish:
+    if: github.repository == 'ImmacularIT/screensaver.atv4' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    name: Kodi Addon Submitter
+    permissions:
+      contents: write
     steps:
-
-    - name: Checkout
-      uses: actions/checkout@v1
-
-    - name: Generate distribution zip and submit to official kodi repository
-      id: kodi-addon-submitter
-      uses: xbmc/action-kodi-addon-submitter@v1.2
-      with: # Replace all the below values
-        kodi-repository: repo-scripts
-        kodi-version: matrix
-        addon-id: ${{ github.event.repository.name }}
-      env: # Make sure you create the below secrets (GH_TOKEN and EMAIL)
-        GH_USERNAME: ${{ github.repository_owner }}
-        GH_TOKEN: ${{secrets.GH_TOKEN}}
-        EMAIL: ${{secrets.GH_EMAIL}}
-
-    - name: Create Github Release
-      id: create_release
-      uses: actions/create-release@v1.0.0
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release ${{ github.ref }}
-        draft: false
-        prerelease: false
-        body: "Version for use in Kodi Matrix and above"
-
-    - name: Upload Addon zip to github release
-      id: upload-release-asset
-      uses: actions/upload-release-asset@v1.0.1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ${{ steps.kodi-addon-submitter.outputs.addon-zip }}
-        asset_name: ${{ steps.kodi-addon-submitter.outputs.addon-zip }}
-        asset_content_type: application/zip
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Confirm release version
+        run: python -c "import xml.etree.ElementTree as ET; assert ET.parse('addon.xml').getroot().attrib['version'] == '3.0.6'"
+      - run: python -m compileall -q resources *.py tools tests
+      - run: python -m unittest discover -s tests -v
+      - run: python -m tools.check_kodi_ca
+      - run: python -c "from resources.lib.apple_tls import probe_apple; print('Verified Apple TLS:', probe_apple())"
+      - run: python tools/build_zip.py
+      - name: Generate release checksum
+        run: cd dist && sha256sum screensaver.atv4-3.0.6.zip > screensaver.atv4-3.0.6.zip.sha256
+      - name: Publish fork release and installable ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v3.0.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 0
+          fi
+          gh release create v3.0.6 dist/screensaver.atv4-3.0.6.zip dist/screensaver.atv4-3.0.6.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Aerial 3.0.6 - Stable HTTPS playback repair" --notes-file RELEASE_NOTES_3.0.6.md --latest

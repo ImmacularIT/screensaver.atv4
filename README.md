@@ -1,33 +1,81 @@
-# screensaver.atv4
+# Aerial (screensaver.atv4)
 
-## Apple Aerial screensavers for Kodi 19 (Matrix) and later
+Apple TV Aerial screensavers for Kodi 19 (Matrix) and later. This maintained fork of [enen92/screensaver.atv4](https://github.com/enen92/screensaver.atv4) restores playback on Kodi 21.2 (Omega). Version 3.0.6 was confirmed working on an NVIDIA SHIELD Android TV device running Kodi 21.2 and Android TV 11 on 2026-12-09.
 
-### 3.0.6 certificate installer fix
+[**Download the latest stable release**](https://github.com/ImmacularIT/screensaver.atv4/releases/latest) · [Changelog](changelog.txt)
 
-Kodi 21.2's default CA file contains UTF-8 certificate names, including NetLock Arany (Class Gold) Főtanúsítvány at the exact location of the reported ASCII decoding error. The installer now loads PEM files directly through OpenSSL, preserves every original byte, verifies the combined trust anchors equal the original anchors plus the fingerprint-verified Apple root, and avoids adding a duplicate root. Install 3.0.6 over 3.0.5 and retry the same certificate configuration action.
+## Install or update
 
-### 3.0.5 certificate repair for Kodi 21.2 (Omega)
+1. Download `screensaver.atv4-3.0.6.zip` from the [v3.0.6 release](https://github.com/ImmacularIT/screensaver.atv4/releases/tag/v3.0.6). Use the add-on ZIP asset, not GitHub's automatically generated source-code ZIP.
+2. In Kodi, enable **Settings → System → Add-ons → Unknown sources** if required to install ZIP files from this trusted source.
+3. Go to **Add-ons → Install from zip file** and choose the downloaded ZIP. You can install over an existing Aerial version to retain your settings and offline videos.
+4. Select **Settings → Interface → Screensaver → Screensaver mode → Aerial** if it is not already selected.
+5. If Apple videos fail to stream, complete the one-time certificate setup below, restart Kodi and select **Preview**.
 
-A Shield log confirmed cURL error 60 and Python certificate issuer verification failure at sylvan.apple.com. The included Apple Root CA matches Apple's published SHA-256 fingerprint. Python uses this root only for HTTPS requests to sylvan.apple.com and rejects cross-host or insecure redirects. Other hosts retain their normal trust handling.
+This release is published by the ImmacularIT fork, not distributed through the official Kodi add-on repository. The original upstream version may still be offered there.
 
-For video streaming, open Aerial settings > General Settings > Apple HTTPS certificate > Configure Apple certificate for Kodi streaming. Read and accept the explicit warning if desired. Setup first performs a verified TLS handshake with sylvan.apple.com; if it fails, it makes no configuration changes. It then copies Kodi's built-in CA bundle, adds the verified Apple root, saves the result under userdata/aerial-cacerts.pem, and configures network/catrustfile in advancedsettings.xml. This extends trust across Kodi, not the Android OS. A pre-existing unrelated custom CA bundle is not overwritten. Existing XML is backed up and settings preserved. Fully exit and restart Kodi. Preview Aerial. To undo, select Remove Apple certificate configuration and restart, or manually remove the aerial-cacerts.pem catrustfile entry. Backups are in userdata.
+## Apple HTTPS certificate setup (Kodi 21.2 / NVIDIA SHIELD)
 
-The root is a private Apple trust anchor; Kodi-wide configuration is opt-in. No TLS verification is disabled. See resources/certs/README.txt for certificate provenance. Actual streaming and the old manifest's availability still require a device test.
+If Kodi displays **Playback failed — One or more items failed to play**, and `kodi.log` shows cURL error 60 or Python `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` for `sylvan.apple.com`, the device may not trust Apple's certificate chain. Aerial 3.0.6 includes a fingerprint-verified Apple Root CA and a reversible setup tool. SSL certificate and hostname verification remain enabled.
 
-### 3.0.4 repair for Kodi 21.2 (Omega)
+### One-time configuration
 
-The original 124-scene catalog is unchanged. The add-on now preserves HTTPS URLs, keeps certificate verification enabled, and falls back to the bundled catalog if the optional Apple refresh fails. The refresh still uses the original tvOS 15 endpoint over HTTPS; the endpoint's current availability is unverified.
+1. Install Aerial **3.0.6** or later.
+2. Open **Settings → Interface → Screensaver → Settings** (with Aerial selected), or open the Aerial add-on information page and choose **Configure**.
+3. In the **Aerial Screensavers** category, find **Apple HTTPS certificate**, below General Settings.
+4. Select **Configure Apple certificate for Kodi streaming**.
+5. Read the warning: this optional action extends the trust store for **all Kodi HTTPS connections**, not only Aerial. Accept if you want to proceed.
+6. Wait for the confirmation: *Apple certificate verified and Kodi CA bundle configured. Fully exit and restart Kodi, then preview Aerial.*
+7. **Fully quit Kodi and relaunch it.** Returning to the SHIELD home screen alone may leave Kodi running. If necessary use Android TV's Settings → Apps → Kodi → Force stop, then reopen Kodi.
+8. Select **Settings → Interface → Screensaver → Preview**. Start with HEVC, 4K and HDR disabled (1080p H.264). Enable HEVC, 4K and HDR as supported by your hardware after playback succeeds. Leave Local files only disabled for streaming.
 
-If all Apple streams fail, enable Kodi debug logging, preview Aerial, and inspect kodi.log for the [Aerial] messages and curl error 60 (certificate trust), HTTP 404/403, or timeouts. First check the device clock and update the OS/Kodi trusted CA store. On Kodi 21.2 a custom CA bundle can be configured through the documented network/catrustfile advanced setting if needed. See [Kodi SSL certificates](https://kodi.wiki/view/SSL_certificates), [advancedsettings.xml](https://kodi.wiki/view/Advancedsettings.xml#network), and [Apple Public PKI](https://www.apple.com/certificateauthority/public/). Preserve the existing CA bundle and add only a verified official root matching the actual server chain; do not disable certificate checks. Python downloads also depend on Python's trusted CA store. No trust store is modified without explicit opt-in.
+No root access, Android system certificate changes, manual PEM conversions or Kodi upgrade are required. If you already configured the certificate successfully and playback works, you do not need to repeat setup for this release. After a Kodi upgrade, you may rerun setup to rebuild the combined bundle from that version's original CA store.
 
-For initial testing, disable the optional Apple catalog refresh and local-files-only mode, use 1080p H.264, and preview the screensaver. Then test HEVC, 4K and HDR separately. If streaming still fails, report the platform, Kodi version and relevant debug log. Do not post passwords or private media paths.
+### What changes on your device
 
-Live Apple connectivity and playback on a real Kodi 21.2 device have not yet been verified. This is a repair candidate, not a confirmed device-tested release.
+- The bundled Apple Root CA is verified against Apple's published SHA-256 fingerprint. The tool performs a real, hostname-verified TLS handshake with `sylvan.apple.com` before making configuration changes.
+- It preserves the built-in Kodi CA bundle byte-for-byte, including UTF-8 certificate names, and adds only the verified Apple root if absent. The combined trust anchors are checked against the original set.
+- It creates `special://masterprofile/aerial-cacerts.pem` and configures `special://masterprofile/advancedsettings.xml` using Kodi's supported `network/catrustfile` option:
 
-To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.6.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
+```xml
+<advancedsettings>
+    <network>
+        <catrustfile>special://masterprofile/aerial-cacerts.pem</catrustfile>
+    </network>
+</advancedsettings>
+```
 
+This example illustrates the added setting, not a replacement for existing XML. The tool preserves existing settings and makes a uniquely named `advancedsettings.xml.aerial-*.bak` backup if it changes an existing file. It refuses to overwrite an unrelated custom CA bundle. On NVIDIA SHIELD, the master profile is normally `/storage/emulated/0/Android/data/org.xbmc.kodi/files/.kodi/userdata/`. Kodi's default certificate file and Android's system trust store are not modified.
 
-This addon adds the Apple Aerial screensavers to Kodi Entertainment Center. It can be installed via the Kodi official repository.
+Python catalog updates and offline downloads use the included Apple trust anchor only for HTTPS requests to the exact Apple Aerial host; other hosts retain normal trust handling. Apple Root CA is a private Apple trust anchor, so extending Kodi-wide trust is opt-in. See [certificate provenance](resources/certs/README.txt), [Apple PKI](https://www.apple.com/certificateauthority/public/) and [Kodi SSL certificates](https://kodi.wiki/view/SSL_certificates).
+
+### Undo the configuration
+
+Before uninstalling Aerial, open the same **Apple HTTPS certificate** section, choose **Remove Apple certificate configuration**, confirm and fully restart Kodi. This removes Aerial's `catrustfile` setting and leaves other settings intact. The generated PEM file may remain on disk but is no longer configured. If removing manually, remove only the `catrustfile` entry pointing to `aerial-cacerts.pem`, or restore your appropriate backup after reviewing any later settings changes. Do not remove unrelated settings or certificates.
+
+### Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| ASCII decoding error at byte 35721 / 0xc5 | Upgrade from 3.0.5 to 3.0.6 and rerun certificate setup. |
+| Setup says certificate verification failed | Check device date/time, network and `kodi.log`. Do not bypass SSL verification. |
+| Existing custom CA bundle detected | Setup will not overwrite it. Ask the administrator of that bundle to add the verified Apple root if appropriate. |
+| Setup succeeds but playback still fails | Fully quit and reopen Kodi; enable debug logging and inspect cURL errors and `[Aerial]` messages. Try 1080p H.264 first. |
+| Catalog refresh fails | Disable **Try to update the video list from Apple** to use the included catalog. This does not disable certificate checks. |
+| HTTP 403/404 | Report the affected URL and format; this is distinct from certificate failure. |
+
+Logs can be found under `special://logpath/kodi.log`. Remove private paths, credentials and other sensitive information before posting an issue.
+
+## Release 3.0.6
+
+- Restored HTTPS streaming; corrected the certificate installer for non-ASCII labels in Kodi 21.2.
+- Preserved all 124 original scenes and 586 video URLs, location settings and offline functionality.
+- 24 automated regression tests passed, including validation of the actual Kodi 21.2 CA bundle (145 original trust anchors, 146 after adding Apple Root CA). A live Apple TLS 1.3 handshake succeeded.
+- Real-world playback confirmed by the fork maintainer on NVIDIA SHIELD with Kodi 21.2. Other platforms, every individual URL and resolution/HDR combination, and availability of the older Apple manifest have not all been verified.
+
+## Build and test
+
+Run `python -m unittest discover -s tests -v`, `python -m tools.check_kodi_ca` (requires internet access to fetch the pinned upstream CA file), and `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.6.zip`. GitHub Actions builds the ZIP; releases in this fork do not submit to Kodi's upstream repository. The original Matrix repository checker is retained as a manual legacy check because its Python 3.7 container fails before checking the add-on.
 
 ## Plugin Features
 
@@ -68,11 +116,11 @@ This addon adds the Apple Aerial screensavers to Kodi Entertainment Center. It c
 
 # Screenshots
 
-![Screenshot1](https://raw.githubusercontent.com/enen92/screensaver.atv4/master/resources/screenshots/screenshot-01.jpg)
+![Screenshot1](resources/screenshots/screenshot-01.jpg)
 
-![Screenshot2](https://raw.githubusercontent.com/enen92/screensaver.atv4/master/resources/screenshots/screenshot-02.jpg)
+![Screenshot2](resources/screenshots/screenshot-02.jpg)
 
-![Screenshot3](https://raw.githubusercontent.com/enen92/screensaver.atv4/master/resources/screenshots/screenshot-03.jpg)
+![Screenshot3](resources/screenshots/screenshot-03.jpg)
 
-![Screenshot4](https://raw.githubusercontent.com/enen92/screensaver.atv4/master/resources/screenshots/screenshot-04.jpg)
+![Screenshot4](resources/screenshots/screenshot-04.jpg)
 

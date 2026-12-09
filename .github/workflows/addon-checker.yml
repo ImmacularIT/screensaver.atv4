@@ -1,12 +1,7 @@
-name: Kodi Addon-Check
+name: Legacy Kodi Addon-Check (Matrix, manual)
 
 on:
-  push:
-    branches:
-      - 'master'
-  pull_request:
-    branches:
-      - 'master'
+  workflow_dispatch:
 
 jobs:
   kodi-addon-checker:

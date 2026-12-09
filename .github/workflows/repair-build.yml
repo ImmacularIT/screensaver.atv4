@@ -1,7 +1,9 @@
 name: Repair tests and Kodi ZIP
 on:
   push:
-    branches: ['fix/video-playback']
+    branches: ['fix/video-playback', 'master']
+  pull_request:
+    branches: ['master']
   workflow_dispatch:
 permissions:
   contents: read
