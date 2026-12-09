@@ -1,6 +1,19 @@
 # screensaver.atv4
 
-## Apple Aerial screensavers for Kodi 19 (Matrix)
+## Apple Aerial screensavers for Kodi 19 (Matrix) and later
+
+### 3.0.4 repair candidate for Kodi 21.2 (Omega)
+
+The original 124-scene catalog is unchanged. The add-on now preserves HTTPS URLs, keeps certificate verification enabled, and falls back to the bundled catalog if the optional Apple refresh fails. The refresh still uses the original tvOS 15 endpoint over HTTPS; the endpoint's current availability is unverified.
+
+If all Apple streams fail, enable Kodi debug logging, preview Aerial, and inspect kodi.log for the [Aerial] messages and curl error 60 (certificate trust), HTTP 404/403, or timeouts. First check the device clock and update the OS/Kodi trusted CA store. On Kodi 21.2 a custom CA bundle can be configured through the documented network/catrustfile advanced setting if needed. See [Kodi SSL certificates](https://kodi.wiki/view/SSL_certificates), [advancedsettings.xml](https://kodi.wiki/view/Advancedsettings.xml#network), and [Apple Public PKI](https://www.apple.com/certificateauthority/public/). Preserve the existing CA bundle and add only a verified official root matching the actual server chain; do not disable certificate checks. Python downloads also depend on Python's trusted CA store. No trust store is modified automatically.
+
+For initial testing, disable the optional Apple catalog refresh and local-files-only mode, use 1080p H.264, and preview the screensaver. Then test HEVC, 4K and HDR separately. If streaming still fails, report the platform, Kodi version and relevant debug log. Do not post passwords or private media paths.
+
+Live Apple connectivity and playback on a real Kodi 21.2 device have not yet been verified. This is a repair candidate, not a confirmed device-tested release.
+
+To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.4.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
+
 
 This addon adds the Apple Aerial screensavers to Kodi Entertainment Center. It can be installed via the Kodi official repository.
 

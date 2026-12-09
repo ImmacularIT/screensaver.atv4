@@ -1,3 +1,10 @@
+v3.0.4 (2026-12-09)
+- Preserve HTTPS video URLs and TLS verification
+- Use HTTPS for optional Apple catalog refresh; keep bundled fallback
+- Recover from playback startup and download failures
+- Fix no-preview monitor callback and reset lock on exit
+- Target Kodi 21.2 (Omega); actual device playback still requires testing
+
 v3.0.3  (2022-01-01)
 - New scenes added (Patagonia, Yosemite, Grand Canyon, Iceland, Scotland)
 - Updated Apple resources.tar entries.json URL
