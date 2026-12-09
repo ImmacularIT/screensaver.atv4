@@ -2,6 +2,10 @@
 
 ## Apple Aerial screensavers for Kodi 19 (Matrix) and later
 
+### 3.0.6 certificate installer fix
+
+Kodi 21.2's default CA file contains UTF-8 certificate names, including NetLock Arany (Class Gold) Főtanúsítvány at the exact location of the reported ASCII decoding error. The installer now loads PEM files directly through OpenSSL, preserves every original byte, verifies the combined trust anchors equal the original anchors plus the fingerprint-verified Apple root, and avoids adding a duplicate root. Install 3.0.6 over 3.0.5 and retry the same certificate configuration action.
+
 ### 3.0.5 certificate repair for Kodi 21.2 (Omega)
 
 A Shield log confirmed cURL error 60 and Python certificate issuer verification failure at sylvan.apple.com. The included Apple Root CA matches Apple's published SHA-256 fingerprint. Python uses this root only for HTTPS requests to sylvan.apple.com and rejects cross-host or insecure redirects. Other hosts retain their normal trust handling.
@@ -20,7 +24,7 @@ For initial testing, disable the optional Apple catalog refresh and local-files-
 
 Live Apple connectivity and playback on a real Kodi 21.2 device have not yet been verified. This is a repair candidate, not a confirmed device-tested release.
 
-To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.5.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
+To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.6.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
 
 
 This addon adds the Apple Aerial screensavers to Kodi Entertainment Center. It can be installed via the Kodi official repository.

@@ -1,3 +1,9 @@
+v3.0.6 (2026-12-09)
+- Fix UnicodeDecodeError in Kodi CA bundle setup on Android
+- Preserve the original CA file byte-for-byte, validate with OpenSSL cafile loading
+- Verify combined trust anchors and avoid duplicate Apple root
+- Add regression tests for non-ASCII labels and invalid PEM
+
 v3.0.5 (2026-12-09)
 - Apple Root CA fingerprint verification and host-scoped HTTPS context
 - Explicit Kodi CA bundle setup/removal with verified handshake, backups and restart

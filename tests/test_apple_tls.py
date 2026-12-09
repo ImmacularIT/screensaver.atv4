@@ -69,6 +69,50 @@ class AppleTLSTests(unittest.TestCase):
             self.assertEqual(ET.parse(config).findtext("loglevel"), "1")
             self.assertFalse(tls.remove_kodi_bundle(p))
 
+    def test_non_ascii_kodi_certificate_labels(self):
+        # Reproduce the actual Omega CA bundle label and exact error byte.
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            default = p / "default.pem"
+            label = "NetLock Arany (Class Gold) Főtanúsítvány\n".encode("utf-8")
+            original = b"# Kodi CA bundle\n" + label + tls.verified_root().encode("ascii") + b"\n"
+            self.assertIn(b"\xc5", original)
+            with self.assertRaises(UnicodeDecodeError):
+                original.decode("ascii")
+            default.write_bytes(original)
+            tls.install_kodi_bundle(p, default)
+            self.assertEqual((p / "aerial-cacerts.pem").read_bytes(), original)
+            self.assertEqual(default.read_bytes(), original)
+            self.assertEqual(tls.bundle_fingerprints(p / "aerial-cacerts.pem"), {tls.ROOT_SHA256})
+            self.assertEqual(ET.parse(p / "advancedsettings.xml").findtext("network/catrustfile"), tls.KODI_BUNDLE)
+            self.assertFalse(list(p.glob("aerial-ca-validation-*")))
+
+    def test_add_root_to_non_ascii_existing_bundle(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            default = p / "default.pem"
+            # Select an unrelated root from the platform trust store.
+            der = next(c for c in ssl.create_default_context().get_ca_certs(binary_form=True)
+                       if hashlib.sha256(c).hexdigest() != tls.ROOT_SHA256)
+            other = ssl.DER_cert_to_PEM_cert(der).encode("ascii")
+            original = "Főtanúsítvány\n".encode("utf-8") + other + b"\n"
+            default.write_bytes(original)
+            tls.install_kodi_bundle(p, default)
+            combined = (p / "aerial-cacerts.pem").read_bytes()
+            self.assertEqual(combined, original + b"\n" + tls.verified_root().encode("ascii"))
+            self.assertEqual(tls.bundle_fingerprints(p / "aerial-cacerts.pem"),
+                             {hashlib.sha256(der).hexdigest(), tls.ROOT_SHA256})
+
+    def test_malformed_pem_never_changes_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            default = p / "default.pem"
+            default.write_bytes(b"-----BEGIN CERTIFICATE-----\ninvalid\n-----END CERTIFICATE-----\n")
+            with self.assertRaises(ssl.SSLError):
+                tls.install_kodi_bundle(p, default)
+            self.assertFalse((p / "advancedsettings.xml").exists())
+            self.assertFalse((p / "aerial-cacerts.pem").exists())
+
     def test_invalid_base_bundle_never_changes_config(self):
         with tempfile.TemporaryDirectory() as folder:
             p = Path(folder)

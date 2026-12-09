@@ -99,6 +99,30 @@ def merged_settings(original):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
+def bundle_fingerprints(path):
+    # OpenSSL reads PEM files directly and accepts non-ASCII certificate labels
+    # outside the PEM blocks. Do not decode a whole CA file as ASCII.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_verify_locations(cafile=str(path))
+    fingerprints = {hashlib.sha256(cert).hexdigest()
+                    for cert in context.get_ca_certs(binary_form=True)}
+    if not fingerprints:
+        raise ValueError("CA bundle contains no trusted CA certificates")
+    return fingerprints
+
+
+def validate_combined_bundle(profile, combined, base_fingerprints):
+    fd, temp = tempfile.mkstemp(prefix="aerial-ca-validation-", dir=str(profile))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(combined)
+        fingerprints = bundle_fingerprints(temp)
+        if fingerprints != base_fingerprints | {ROOT_SHA256}:
+            raise ValueError("Combined CA bundle changed the original trust anchors")
+    finally:
+        os.unlink(temp)
+
+
 def install_kodi_bundle(profile, default_bundle):
     profile = Path(profile)
     config = profile / "advancedsettings.xml"
@@ -109,9 +133,12 @@ def install_kodi_bundle(profile, default_bundle):
     base = Path(default_bundle).read_bytes()
     if not base or b"-----BEGIN CERTIFICATE-----" not in base:
         raise ValueError("Kodi default CA bundle not readable or empty")
-    ssl.create_default_context(cadata=base.decode("ascii"))
-    combined = base.rstrip() + b"\n" + verified_root().encode("ascii")
-    ssl.create_default_context(cadata=combined.decode("ascii"))
+    base_fingerprints = bundle_fingerprints(default_bundle)
+    root = verified_root().encode("ascii")
+    # Keep every original byte, including UTF-8 comments and trailing newlines.
+    # Avoid adding the same trust anchor twice when Kodi already includes it.
+    combined = base if ROOT_SHA256 in base_fingerprints else base + b"\n" + root
+    validate_combined_bundle(profile, combined, base_fingerprints)
     if original is not None and original != modified:
         # Keep a unique backup instead of overwriting a previous backup.
         fd, backup = tempfile.mkstemp(prefix="advancedsettings.xml.aerial-", suffix=".bak", dir=str(profile))
