@@ -4,6 +4,8 @@ Apple TV Aerial screensavers for Kodi 19 (Matrix) and later. This maintained for
 
 [**Download the latest stable release**](https://github.com/ImmacularIT/screensaver.atv4/releases/latest) · [Changelog](changelog.txt)
 
+<a href="https://www.buymeacoffee.com/eli66" target="_blank"><img src="http://public.jc21.com/github/by-me-a-coffee.png" alt="Buy Me A Coffee" style="height: 51px !important;width: 217px !important;" ></a>
+
 ## Install or update
 
 1. Download `screensaver.atv4-3.0.6.zip` from the [v3.0.6 release](https://github.com/ImmacularIT/screensaver.atv4/releases/tag/v3.0.6). Use the add-on ZIP asset, not GitHub's automatically generated source-code ZIP.
