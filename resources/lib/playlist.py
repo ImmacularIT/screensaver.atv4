@@ -11,7 +11,7 @@ import json
 import os
 import tarfile
 from random import shuffle
-from urllib import request
+from . import apple_tls
 
 import xbmc
 import xbmcvfs
@@ -44,7 +44,7 @@ def read_catalog(path):
 
 def get_latest_entries_from_apple():
     xbmc.log("[Aerial] Fetching Apple catalog over HTTPS", xbmc.LOGINFO)
-    with request.urlopen(apple_resources_tar_url, timeout=15) as response:
+    with apple_tls.urlopen(apple_resources_tar_url, timeout=15) as response:
         payload = response.read(MAX_ARCHIVE_BYTES + 1)
     if len(payload) > MAX_ARCHIVE_BYTES:
         raise ValueError("Apple archive exceeds size limit")

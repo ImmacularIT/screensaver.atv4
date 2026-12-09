@@ -1,3 +1,9 @@
+v3.0.5 (2026-12-09)
+- Apple Root CA fingerprint verification and host-scoped HTTPS context
+- Explicit Kodi CA bundle setup/removal with verified handshake, backups and restart
+- Address confirmed cURL error 60 and Python issuer verification failure on Shield
+- No certificate verification bypass; live Shield playback remains to be tested
+
 v3.0.4 (2026-12-09)
 - Preserve HTTPS video URLs and TLS verification
 - Use HTTPS for optional Apple catalog refresh; keep bundled fallback

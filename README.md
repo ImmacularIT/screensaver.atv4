@@ -2,17 +2,25 @@
 
 ## Apple Aerial screensavers for Kodi 19 (Matrix) and later
 
-### 3.0.4 repair candidate for Kodi 21.2 (Omega)
+### 3.0.5 certificate repair for Kodi 21.2 (Omega)
+
+A Shield log confirmed cURL error 60 and Python certificate issuer verification failure at sylvan.apple.com. The included Apple Root CA matches Apple's published SHA-256 fingerprint. Python uses this root only for HTTPS requests to sylvan.apple.com and rejects cross-host or insecure redirects. Other hosts retain their normal trust handling.
+
+For video streaming, open Aerial settings > General Settings > Apple HTTPS certificate > Configure Apple certificate for Kodi streaming. Read and accept the explicit warning if desired. Setup first performs a verified TLS handshake with sylvan.apple.com; if it fails, it makes no configuration changes. It then copies Kodi's built-in CA bundle, adds the verified Apple root, saves the result under userdata/aerial-cacerts.pem, and configures network/catrustfile in advancedsettings.xml. This extends trust across Kodi, not the Android OS. A pre-existing unrelated custom CA bundle is not overwritten. Existing XML is backed up and settings preserved. Fully exit and restart Kodi. Preview Aerial. To undo, select Remove Apple certificate configuration and restart, or manually remove the aerial-cacerts.pem catrustfile entry. Backups are in userdata.
+
+The root is a private Apple trust anchor; Kodi-wide configuration is opt-in. No TLS verification is disabled. See resources/certs/README.txt for certificate provenance. Actual streaming and the old manifest's availability still require a device test.
+
+### 3.0.4 repair for Kodi 21.2 (Omega)
 
 The original 124-scene catalog is unchanged. The add-on now preserves HTTPS URLs, keeps certificate verification enabled, and falls back to the bundled catalog if the optional Apple refresh fails. The refresh still uses the original tvOS 15 endpoint over HTTPS; the endpoint's current availability is unverified.
 
-If all Apple streams fail, enable Kodi debug logging, preview Aerial, and inspect kodi.log for the [Aerial] messages and curl error 60 (certificate trust), HTTP 404/403, or timeouts. First check the device clock and update the OS/Kodi trusted CA store. On Kodi 21.2 a custom CA bundle can be configured through the documented network/catrustfile advanced setting if needed. See [Kodi SSL certificates](https://kodi.wiki/view/SSL_certificates), [advancedsettings.xml](https://kodi.wiki/view/Advancedsettings.xml#network), and [Apple Public PKI](https://www.apple.com/certificateauthority/public/). Preserve the existing CA bundle and add only a verified official root matching the actual server chain; do not disable certificate checks. Python downloads also depend on Python's trusted CA store. No trust store is modified automatically.
+If all Apple streams fail, enable Kodi debug logging, preview Aerial, and inspect kodi.log for the [Aerial] messages and curl error 60 (certificate trust), HTTP 404/403, or timeouts. First check the device clock and update the OS/Kodi trusted CA store. On Kodi 21.2 a custom CA bundle can be configured through the documented network/catrustfile advanced setting if needed. See [Kodi SSL certificates](https://kodi.wiki/view/SSL_certificates), [advancedsettings.xml](https://kodi.wiki/view/Advancedsettings.xml#network), and [Apple Public PKI](https://www.apple.com/certificateauthority/public/). Preserve the existing CA bundle and add only a verified official root matching the actual server chain; do not disable certificate checks. Python downloads also depend on Python's trusted CA store. No trust store is modified without explicit opt-in.
 
 For initial testing, disable the optional Apple catalog refresh and local-files-only mode, use 1080p H.264, and preview the screensaver. Then test HEVC, 4K and HDR separately. If streaming still fails, report the platform, Kodi version and relevant debug log. Do not post passwords or private media paths.
 
 Live Apple connectivity and playback on a real Kodi 21.2 device have not yet been verified. This is a repair candidate, not a confirmed device-tested release.
 
-To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.4.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
+To build an installable ZIP from this checkout, run `python tools/build_zip.py`. The output is `dist/screensaver.atv4-3.0.5.zip`. Run `python -m unittest discover -s tests -v` for offline regression tests.
 
 
 This addon adds the Apple Aerial screensavers to Kodi Entertainment Center. It can be installed via the Kodi official repository.

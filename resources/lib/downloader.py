@@ -10,7 +10,7 @@ import hashlib
 import json
 import os
 import time
-from urllib.request import urlopen
+from .apple_tls import urlopen
 from urllib.error import URLError
 
 import xbmc

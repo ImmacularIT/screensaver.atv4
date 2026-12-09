@@ -89,14 +89,14 @@ class RepairTests(unittest.TestCase):
 
     def test_refresh_cached_separately(self):
         data = {"assets": [{"accessibilityLabel": "Test", "url-1080-H264": "https://example.com/a.mov"}]}
-        with tempfile.TemporaryDirectory() as profile, patch.object(vfs, "translatePath", return_value=profile), patch.object(playlist.request, "urlopen", return_value=Response(archive(data))) as request:
+        with tempfile.TemporaryDirectory() as profile, patch.object(vfs, "translatePath", return_value=profile), patch.object(playlist.apple_tls, "urlopen", return_value=Response(archive(data))) as request:
             self.assertEqual(playlist.load_catalog(False, True), data)
             self.assertEqual(json.loads((Path(profile) / "entries.json").read_text()), data)
             request.assert_called_once_with(playlist.apple_resources_tar_url, timeout=15)
             self.assertTrue(playlist.apple_resources_tar_url.startswith("https://"))
 
     def test_invalid_archive_catalog(self):
-        with patch.object(playlist.request, "urlopen", return_value=Response(archive({"assets": []}))):
+        with patch.object(playlist.apple_tls, "urlopen", return_value=Response(archive({"assets": []}))):
             with self.assertRaises(ValueError):
                 playlist.get_latest_entries_from_apple()
 
