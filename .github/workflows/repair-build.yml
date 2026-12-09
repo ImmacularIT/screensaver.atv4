@@ -1,0 +1,30 @@
+name: Repair tests and Kodi ZIP
+on:
+  push:
+    branches: ['fix/video-playback', 'master']
+  pull_request:
+    branches: ['master']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m compileall -q resources *.py tools tests
+      - run: python -m unittest discover -s tests -v
+      - name: Validate exact Kodi 21.2 CA bundle
+        run: python -m tools.check_kodi_ca
+      - name: Optional live Apple TLS probe (non-blocking)
+        continue-on-error: true
+        run: python -c "from resources.lib.apple_tls import probe_apple; print('Verified Apple TLS:', probe_apple())"
+      - run: python tools/build_zip.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screensaver.atv4-3.0.6
+          path: dist/screensaver.atv4-3.0.6.zip
+          if-no-files-found: error
